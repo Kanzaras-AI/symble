@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symble — QA Checklist</title>
+<style>
+  :root {
+    --bg: #f8f8f8;
+    --card-bg: #ffffff;
+    --card-border: #ddd;
+    --card-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    --divider: #e0e0e0;
+    --text: #222;
+    --muted: #666;
+    --label-color: #888;
+    --green: #4caf50;
+    --red: #f44336;
+    --p1-color: #E53935;
+    --p2-color: #1E88E5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body { padding: 24px 16px 64px; }
+
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+  }
+
+  /* --- Header --- */
+  .header {
+    background: #fff;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 20px 22px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 18px;
+    position: sticky;
+    top: 12px;
+    z-index: 5;
+  }
+  .header-row {
+    display: flex; align-items: baseline; gap: 14px;
+    margin-bottom: 10px;
+  }
+  .logo {
+    font-size: 28px; font-weight: 900;
+    letter-spacing: -0.025em; line-height: 1;
+    color: var(--text); user-select: none;
+  }
+  .logo .logo-s {
+    background: linear-gradient(135deg,
+      #ff6b6b 0%, #ff6b6b 50%,
+      #4dabf7 50%, #4dabf7 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    display: inline-block;
+  }
+  .subtitle {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--label-color);
+    font-weight: 700;
+  }
+  .counter-row {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .counter {
+    font-size: 22px; font-weight: 800; color: var(--text);
+    font-variant-numeric: tabular-nums;
+  }
+  .counter .num    { background: linear-gradient(135deg, #ff6b6b 0%, #4dabf7 100%);
+                     -webkit-background-clip: text; background-clip: text;
+                     -webkit-text-fill-color: transparent; color: transparent; }
+  .counter .denom  { color: var(--label-color); font-weight: 700; font-size: 18px; }
+  .counter .label  { font-size: 11px; color: var(--label-color);
+                     text-transform: uppercase; letter-spacing: 0.1em;
+                     font-weight: 700; margin-left: 8px; }
+  .progress {
+    width: 100%; height: 6px;
+    background: #eee; border-radius: 3px;
+    overflow: hidden; margin: 8px 0 12px;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, #ff6b6b 0%, #4dabf7 100%);
+    width: 0%;
+    transition: width 0.25s ease-out;
+  }
+  .actions {
+    display: flex; gap: 8px; flex-wrap: wrap;
+  }
+  .btn {
+    background: #222; color: #fff; border: 0;
+    border-radius: 10px;
+    padding: 9px 18px;
+    font: inherit; font-weight: 700; font-size: 13px;
+    cursor: pointer;
+    transition: transform 0.12s, background 0.15s;
+  }
+  .btn:active { transform: scale(0.96); background: #444; }
+  .btn-secondary { background: #fff; color: #333; border: 1.5px solid var(--card-border); }
+  .btn-secondary:active { background: #f0f0f0; }
+  .toast {
+    position: fixed;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(0,0,0,0.78);
+    color: #fff;
+    padding: 10px 22px;
+    border-radius: 22px;
+    font-size: 14px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    z-index: 50;
+  }
+  .toast.show { opacity: 1; }
+
+  /* --- Section card --- */
+  .section {
+    background: #fff;
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    box-shadow: var(--card-shadow);
+    margin-bottom: 14px;
+    overflow: hidden;
+  }
+  .section-head {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--divider);
+    background: #fafafa;
+  }
+  .section-title {
+    font-size: 14px; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.08em;
+    color: var(--text);
+  }
+  .section-count {
+    font-size: 12px; color: var(--muted);
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .section.complete .section-head { background: #f1f9f1; }
+  .section.complete .section-title { color: #2e7d32; }
+
+  /* --- Checklist item --- */
+  .item {
+    display: flex; align-items: flex-start; gap: 12px;
+    padding: 12px 18px;
+    border-top: 1px solid #f3f3f3;
+    cursor: pointer;
+    transition: background 0.15s;
+    user-select: none;
+  }
+  .item:first-of-type { border-top: 0; }
+  .item:active { background: #fafafa; }
+
+  .checkbox {
+    flex-shrink: 0;
+    width: 22px; height: 22px;
+    border: 2px solid #c8c8c8;
+    border-radius: 6px;
+    background: #fff;
+    display: flex; align-items: center; justify-content: center;
+    transition: background 0.15s, border-color 0.15s, transform 0.15s;
+    margin-top: 1px;
+  }
+  .checkbox::after {
+    content: '';
+    width: 6px; height: 11px;
+    border-right: 2.5px solid #fff;
+    border-bottom: 2.5px solid #fff;
+    transform: rotate(45deg) translate(-1px, -1px);
+    opacity: 0;
+    transition: opacity 0.15s;
+  }
+  .item.checked .checkbox {
+    background: var(--green);
+    border-color: var(--green);
+  }
+  .item.checked .checkbox::after { opacity: 1; }
+  .item-text {
+    font-size: 14px; color: var(--text);
+    line-height: 1.45;
+  }
+  .item.checked .item-text { color: var(--muted); text-decoration: line-through; text-decoration-color: rgba(0,0,0,0.25); }
+
+  .footer-link {
+    display: inline-block;
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--muted);
+    text-decoration: none;
+  }
+  .footer-link:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+
+<div class="page">
+
+  <div class="header">
+    <div class="header-row">
+      <div class="logo"><span class="logo-s">S</span>ymble</div>
+      <div class="subtitle">QA Checklist</div>
+    </div>
+
+    <div class="counter-row">
+      <div class="counter">
+        <span class="num" id="count-passed">0</span>
+        <span class="denom"> / <span id="count-total">30</span></span>
+        <span class="label">passed</span>
+      </div>
+      <div class="actions">
+        <button class="btn"           id="copy-btn"  type="button">Copy Report</button>
+        <button class="btn-secondary btn" id="reset-btn" type="button">Reset</button>
+      </div>
+    </div>
+
+    <div class="progress"><div class="progress-fill" id="progress-fill"></div></div>
+  </div>
+
+  <div id="sections"></div>
+
+  <a class="footer-link" href="index.html">← Back to Symble</a>
+</div>
+
+<div class="toast" id="toast">Copied</div>
+
+<script>
+  // ---- Checklist data ----
+  const SECTIONS = [
+    {
+      id: 'layout',
+      title: 'Layout & Display',
+      items: [
+        'Main menu fits without scrolling on 375px width',
+        'Both player areas visible on 667px height (iPhone SE)',
+        'No text overflow on longest player name (14 chars)',
+        'Score readable from 40cm on both sides',
+        'All 5 mode buttons visible without scrolling',
+      ],
+    },
+    {
+      id: 'touch',
+      title: 'Touch & Input',
+      items: [
+        'Correct symbol tap registers within 1 tap',
+        'Wrong symbol shakes immediately',
+        'Double-tap does not trigger twice',
+        'No 300ms delay on any button',
+        'Hot Card throw button reachable with one thumb',
+      ],
+    },
+    {
+      id: 'logic',
+      title: 'Game Logic',
+      items: [
+        'Every pair of dealt cards shares exactly 1 symbol (check debug panel)',
+        'Avalanche ends when deck is empty',
+        'Drain ends when a hand is empty',
+        'Triple Lock replenishes grid correctly',
+        'Pass the Curse transfers card to correct player',
+      ],
+    },
+    {
+      id: 'pwa',
+      title: 'PWA & Offline',
+      items: [
+        '"Add to Home Screen" prompt appears on iOS Safari',
+        'Game loads offline after first visit',
+        'Stats persist after closing and reopening',
+        'Daily challenge locks after completion',
+        'Theme preference saved across sessions',
+      ],
+    },
+    {
+      id: 'perf',
+      title: 'Performance',
+      items: [
+        'No jank during card flip animation',
+        'Symbol placement under 16ms per card',
+        'Memory stable after 20 rounds (no leak)',
+        'Works on Chrome Android',
+        'Works on iOS Safari 16+',
+      ],
+    },
+  ];
+
+  const STORAGE_KEY = 'symble_qa_checklist';
+
+  // ---- State ----
+  let state = {};   // key -> bool
+  let totalCount = 0;
+  SECTIONS.forEach(s => s.items.forEach((_, i) => {
+    const key = s.id + '_' + i;
+    state[key] = false;
+    totalCount++;
+  }));
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    Object.keys(saved).forEach(k => { if (k in state) state[k] = !!saved[k]; });
+  } catch (e) {}
+
+  function persist() {
+    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+  }
+
+  // ---- Render ----
+  const sectionsEl = document.getElementById('sections');
+  SECTIONS.forEach(section => {
+    const sec = document.createElement('div');
+    sec.className = 'section';
+    sec.dataset.section = section.id;
+
+    const head = document.createElement('div');
+    head.className = 'section-head';
+    head.innerHTML =
+      '<div class="section-title">' + section.title + '</div>' +
+      '<div class="section-count" id="sc-' + section.id + '">0 / ' + section.items.length + '</div>';
+    sec.appendChild(head);
+
+    section.items.forEach((text, i) => {
+      const key = section.id + '_' + i;
+      const item = document.createElement('div');
+      item.className = 'item';
+      item.dataset.key = key;
+      if (state[key]) item.classList.add('checked');
+      item.innerHTML =
+        '<div class="checkbox"></div>' +
+        '<div class="item-text">' + text + '</div>';
+      item.addEventListener('click', () => {
+        state[key] = !state[key];
+        item.classList.toggle('checked', state[key]);
+        persist();
+        refreshCounters();
+      });
+      sec.appendChild(item);
+    });
+
+    sectionsEl.appendChild(sec);
+  });
+
+  function refreshCounters() {
+    let passed = 0;
+    SECTIONS.forEach(section => {
+      let secPassed = 0;
+      section.items.forEach((_, i) => {
+        if (state[section.id + '_' + i]) { secPassed++; passed++; }
+      });
+      const sc = document.getElementById('sc-' + section.id);
+      if (sc) sc.textContent = secPassed + ' / ' + section.items.length;
+      const sec = sectionsEl.querySelector('[data-section="' + section.id + '"]');
+      if (sec) sec.classList.toggle('complete', secPassed === section.items.length);
+    });
+    document.getElementById('count-passed').textContent = passed;
+    document.getElementById('progress-fill').style.width = (totalCount ? (passed / totalCount) * 100 : 0) + '%';
+  }
+  document.getElementById('count-total').textContent = totalCount;
+  refreshCounters();
+
+  // ---- Copy report ----
+  function buildReport() {
+    const d = new Date();
+    const dateStr = d.getFullYear() + '-'
+      + String(d.getMonth() + 1).padStart(2, '0') + '-'
+      + String(d.getDate()).padStart(2, '0');
+    let passed = 0;
+    SECTIONS.forEach(s => s.items.forEach((_, i) => { if (state[s.id + '_' + i]) passed++; }));
+
+    const lines = [];
+    lines.push('Symble QA Report — ' + dateStr);
+    lines.push('Total: ' + passed + ' / ' + totalCount + ' passed');
+    lines.push('');
+    SECTIONS.forEach(section => {
+      let secPassed = 0;
+      section.items.forEach((_, i) => { if (state[section.id + '_' + i]) secPassed++; });
+      const allPass = secPassed === section.items.length;
+      const mark = allPass ? '✅' : (secPassed === 0 ? '❌' : '⚠️');
+      lines.push(mark + ' ' + section.title + ' (' + secPassed + ' / ' + section.items.length + ')');
+      section.items.forEach((text, i) => {
+        const ok = state[section.id + '_' + i];
+        lines.push('  ' + (ok ? '[x]' : '[ ]') + ' ' + text);
+      });
+      lines.push('');
+    });
+    return lines.join('\n');
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(t._tid);
+    t._tid = setTimeout(() => t.classList.remove('show'), 1500);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise((resolve, reject) => {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        resolve();
+      } catch (e) { document.body.removeChild(ta); reject(e); }
+    });
+  }
+
+  document.getElementById('copy-btn').addEventListener('click', () => {
+    copyText(buildReport())
+      .then(() => showToast('Report copied'))
+      .catch(() => showToast('Copy failed'));
+  });
+
+  document.getElementById('reset-btn').addEventListener('click', () => {
+    if (!confirm('Reset all check marks?')) return;
+    Object.keys(state).forEach(k => { state[k] = false; });
+    sectionsEl.querySelectorAll('.item.checked').forEach(el => el.classList.remove('checked'));
+    persist();
+    refreshCounters();
+    showToast('Reset');
+  });
+</script>
+
+</body>
+</html>

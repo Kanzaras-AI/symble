@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symble — Screenshot Helper</title>
+<style>
+  /* ============================================================
+     Tool chrome (hidden on print)
+     ============================================================ */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    background: #ececec;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    color: #222;
+    padding: 28px 16px 60px;
+    min-height: 100vh;
+  }
+  .page-title { text-align: center; font-size: 22px; font-weight: 800; margin-bottom: 6px; }
+  .page-hint  { text-align: center; font-size: 12px; color: #777; max-width: 540px; margin: 0 auto 20px; line-height: 1.55; }
+  .toolbar    { text-align: center; margin-bottom: 24px; }
+  .toolbar button {
+    background: #222; color: #fff; border: 0; border-radius: 12px;
+    padding: 10px 22px; font: inherit; font-weight: 700; font-size: 14px;
+    cursor: pointer; transition: transform 0.12s, background 0.15s;
+  }
+  .toolbar button:active { transform: scale(0.96); background: #444; }
+  .frames {
+    display: flex; flex-direction: column; gap: 32px; align-items: center;
+  }
+  .frame-label {
+    margin-top: 10px; font-size: 12px; color: #888; text-align: center;
+    text-transform: uppercase; letter-spacing: 0.08em;
+  }
+  .frame-shadow { box-shadow: 0 8px 32px rgba(0,0,0,0.15); }
+
+  /* ============================================================
+     Symble shared styles  (copied verbatim from index.html
+     so the mockups render with exactly the same visuals)
+     ============================================================ */
+  :root {
+    --bg:        #f8f8f8;
+    --card-bg:   #ffffff;
+    --card-border: #ddd;
+    --card-shadow: 0 2px 10px rgba(0,0,0,0.12);
+    --divider:   #e0e0e0;
+    --score-color: #222;
+    --label-color: #888;
+    --green:     #4caf50;
+    --red:       #f44336;
+    --accent:    #222;
+    --overlay-bg: rgba(0,0,0,0.55);
+    --p1-color:  #E53935;
+    --p2-color:  #1E88E5;
+  }
+
+  .frame {
+    width: 390px; height: 844px;
+    background: var(--bg);
+    border: 1px solid #c8c8c8;
+    border-radius: 24px;
+    overflow: hidden;
+    position: relative;
+    color: #222;
+    flex-shrink: 0;
+  }
+
+  /* --- card geometry --- */
+  .card {
+    position: relative;
+    border-radius: 50%;
+    background: var(--card-bg);
+    border: 2px solid var(--card-border);
+    box-shadow: var(--card-shadow);
+    overflow: hidden;
+    flex-shrink: 0;
+  }
+  .player-card { width: 158px; height: 158px; }
+  .center-card { width: 124px; height: 124px; }
+  .grid-card   { width: 82px;  height: 82px; }
+  .card .symbol {
+    position: absolute;
+    line-height: 1;
+    transform-origin: center;
+    user-select: none;
+  }
+
+  /* --- player-card border colors (P1 red / P2 blue) --- */
+  .card.is-p1 { border-color: var(--p1-color); }
+  .card.is-p2 { border-color: var(--p2-color); }
+
+  /* --- center-card subtitle + stack number --- */
+  .center-info {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 2px;
+    font-size: 10px; color: var(--label-color);
+    text-transform: uppercase; letter-spacing: 0.08em;
+    min-width: 40px;
+  }
+  .center-info-num { font-size: 20px; font-weight: 800; color: #222; letter-spacing: 0; }
+
+  /* ============================================================
+     FRAME 1 — Main menu
+     ============================================================ */
+  .menu-frame {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: flex-start;
+    padding: 28px 18px 18px;
+    overflow-y: hidden;
+  }
+  .menu-content {
+    position: relative; z-index: 1;
+    width: 100%; max-width: 380px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .menu-logo {
+    font-family: inherit;
+    font-size: 56px; font-weight: 900;
+    letter-spacing: -0.025em; line-height: 1;
+    color: #222; margin-bottom: 6px;
+  }
+  .menu-logo .logo-s {
+    background: linear-gradient(135deg,
+      #ff6b6b 0%, #ff6b6b 50%,
+      #4dabf7 50%, #4dabf7 100%);
+    -webkit-background-clip: text; background-clip: text;
+    -webkit-text-fill-color: transparent; color: transparent;
+    display: inline-block;
+  }
+  .menu-subtitle {
+    font-size: 12px; color: var(--label-color);
+    margin-bottom: 18px;
+    text-transform: uppercase; letter-spacing: 0.14em;
+  }
+  .section-label {
+    font-size: 10px; color: var(--label-color);
+    text-transform: uppercase; letter-spacing: 0.12em;
+    align-self: flex-start; margin: 8px 4px 8px;
+  }
+  .mode-list {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: 10px; width: 100%; margin-bottom: 8px;
+  }
+  .mode-btn {
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    text-align: center; gap: 4px;
+    padding: 14px 10px 12px; min-height: 110px;
+    background: #fff;
+    border: 1.5px solid var(--card-border);
+    border-radius: 14px;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    font: inherit;
+  }
+  .mode-btn .mode-emoji { font-size: 28px; line-height: 1; }
+  .mode-btn .mode-name  { font-size: 13px; font-weight: 700; color: #222; }
+  .mode-btn .mode-desc  {
+    font-size: 10.5px; color: var(--label-color);
+    margin-top: 3px; line-height: 1.3;
+    display: -webkit-box; -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .mode-list .mode-btn:nth-child(5) {
+    grid-column: span 2;
+    flex-direction: row; min-height: 70px;
+    gap: 12px; padding: 10px 16px; text-align: left;
+  }
+  .mode-list .mode-btn:nth-child(5) .mode-name,
+  .mode-list .mode-btn:nth-child(5) .mode-desc { text-align: left; align-self: flex-start; }
+  .mode-list .mode-btn:nth-child(5) .mode-emoji { font-size: 24px; }
+
+  .daily-btn, .online-btn {
+    width: 100%; margin: 2px 0;
+    display: flex; align-items: center; justify-content: center;
+    gap: 12px; color: #fff; border: 0;
+    border-radius: 14px; padding: 12px 18px;
+    font: inherit; font-weight: 700;
+  }
+  .daily-btn  { background: linear-gradient(135deg, #FFB300 0%, #FF6F00 100%); }
+  .online-btn { background: linear-gradient(135deg, #00C9A7 0%, #1E88E5 100%); }
+  .daily-btn  .emoji, .online-btn .emoji { font-size: 22px; line-height: 1; }
+  .daily-btn  .text-col, .online-btn .text-col { display: flex; flex-direction: column; align-items: flex-start; }
+  .daily-btn  .text-col .t1, .online-btn .text-col .t1 { font-size: 14px; font-weight: 800; }
+  .daily-btn  .text-col .t2, .online-btn .text-col .t2 { font-size: 11px; opacity: 0.92; }
+
+  /* ============================================================
+     FRAME 2 — Active Avalanche mid-round
+     ============================================================ */
+  .game-frame {
+    display: flex; flex-direction: column;
+    height: 100%; width: 100%;
+    position: relative;
+    background: var(--bg);
+  }
+  .player-area {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 10px 16px; position: relative;
+    min-height: 0;
+  }
+  .player2-area { transform: rotate(180deg); }
+
+  .divider { height: 1px; background: var(--divider); flex-shrink: 0; }
+
+  .center-area {
+    flex-shrink: 0;
+    display: flex; align-items: center; justify-content: center;
+    padding: 8px 0; gap: 16px;
+  }
+
+  .mode-banner {
+    position: absolute;
+    bottom: 8px; left: 50%; transform: translateX(-50%);
+    font-size: 11px; color: var(--label-color);
+    text-transform: uppercase; letter-spacing: 0.1em;
+    white-space: nowrap;
+  }
+  .player2-area .mode-banner { bottom: auto; top: 8px; }
+
+  /* Persistent corner score badges */
+  .score-block {
+    display: flex; flex-direction: column; align-items: center;
+    min-width: 50px;
+  }
+  .score-label {
+    font-size: 10px; color: var(--label-color);
+    text-transform: uppercase; letter-spacing: 0.05em;
+  }
+  .score-value { font-size: 36px; font-weight: 700; line-height: 1; }
+  .score-fixed { position: absolute; z-index: 5; }
+  .score-fixed.score-p1 { bottom: 12px; right: 16px; }
+  .score-fixed.score-p2 { top:    12px; left:  16px; transform: rotate(180deg); }
+  .score-p1 .score-value { color: var(--p1-color); }
+  .score-p2 .score-value { color: var(--p2-color); }
+
+  /* ============================================================
+     FRAME 3 — Triple Lock grid
+     ============================================================ */
+  .grid-frame { display: flex; flex-direction: column; height: 100%; }
+  .grid-bar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 12px 18px;
+    background: #fff;
+    border-bottom: 1px solid var(--divider);
+  }
+  .grid-bar.bottom {
+    border-bottom: 0; border-top: 1px solid var(--divider);
+  }
+  .grid-bar.top { transform: rotate(180deg); }
+  .grid-bar-name  { font-size: 14px; font-weight: 700; color: #222; }
+  .grid-bar-score { font-size: 28px; font-weight: 800; }
+  .grid-bar.top .grid-bar-score    { color: var(--p2-color); }
+  .grid-bar.bottom .grid-bar-score { color: var(--p1-color); }
+
+  .grid-area {
+    flex: 1;
+    display: flex; align-items: center; justify-content: center;
+    padding: 12px;
+    background: var(--bg);
+  }
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(4, auto);
+    gap: 8px;
+  }
+
+  /* ============================================================
+     FRAME 4 — Winner overlay
+     ============================================================ */
+  .winner-overlay {
+    position: absolute; inset: 0;
+    background: var(--overlay-bg);
+    display: flex; align-items: center; justify-content: center;
+    z-index: 10;
+  }
+  .winner-box {
+    background: #fff;
+    border-radius: 20px;
+    padding: 32px 32px 26px;
+    text-align: center;
+    width: 86%;
+    max-width: 320px;
+    box-shadow: 0 8px 40px rgba(0,0,0,0.25);
+  }
+  .winner-trophy { font-size: 64px; line-height: 1; margin-bottom: 10px; }
+  .winner-title  { font-size: 24px; font-weight: 800; color: #222; margin-bottom: 14px; }
+  .winner-scores {
+    font-size: 14px; color: #555; line-height: 1.7;
+    margin-bottom: 18px;
+  }
+  .winner-scores strong { color: #222; }
+  .winner-btn {
+    width: 100%;
+    border: 0; border-radius: 12px;
+    padding: 12px 0;
+    font: inherit; font-weight: 700; font-size: 15px;
+    margin-bottom: 8px;
+  }
+  .winner-btn.primary   { background: #222; color: #fff; }
+  .winner-btn.secondary { background: #f0f0f0; color: #333; }
+
+  /* ============================================================
+     Print CSS — hide tool chrome, one frame per page, exact 390×844
+     ============================================================ */
+  @media print {
+    @page { size: 390px 844px; margin: 0; }
+    html, body { background: #fff !important; padding: 0 !important; margin: 0 !important; }
+    .page-title, .page-hint, .toolbar, .frame-label { display: none !important; }
+    .frames { display: block; gap: 0; }
+    .frame, .frame-shadow {
+      width: 390px; height: 844px;
+      border: 0 !important;
+      border-radius: 0 !important;
+      box-shadow: none !important;
+      margin: 0 !important;
+      page-break-after: always;
+      break-after: page;
+      overflow: hidden;
+    }
+    .frame:last-of-type { page-break-after: auto; break-after: auto; }
+  }
+</style>
+</head>
+<body>
+
+<div class="page-title">Symble — Screenshot Helper</div>
+<p class="page-hint">
+  Four pre-designed 390×844 mockup frames at iPhone 14 Pro size.
+  Click <strong>Print / Save as PDF</strong>, choose "Save as PDF" in the
+  print dialog, and you'll get a four-page PDF with one frame per page —
+  ready to convert to PNG with any PDF→PNG tool.
+</p>
+
+<div class="toolbar">
+  <button id="print-btn" type="button">Print / Save as PDF</button>
+</div>
+
+<div class="frames">
+
+  <!-- ====================================================
+       FRAME 1 — Main Menu
+       ==================================================== -->
+  <div class="frame frame-shadow menu-frame" id="frame-1">
+    <div class="menu-content">
+      <h1 class="menu-logo"><span class="logo-s">S</span>ymble</h1>
+      <div class="menu-subtitle">Two-player tap battles</div>
+
+      <div class="section-label">Choose a Mode</div>
+      <div class="mode-list">
+        <button class="mode-btn" type="button">
+          <span class="mode-emoji">❄️</span>
+          <span class="mode-name">Avalanche</span>
+          <span class="mode-desc">Match the centre stack to grab cards. Most cards wins.</span>
+        </button>
+        <button class="mode-btn" type="button">
+          <span class="mode-emoji">💧</span>
+          <span class="mode-name">Drain</span>
+          <span class="mode-desc">Match the centre to dump your top. First to empty wins.</span>
+        </button>
+        <button class="mode-btn" type="button">
+          <span class="mode-emoji">🔥</span>
+          <span class="mode-name">Hot Card</span>
+          <span class="mode-desc">Throw your card onto the opponent's. First to empty wins.</span>
+        </button>
+        <button class="mode-btn" type="button">
+          <span class="mode-emoji">🔒</span>
+          <span class="mode-name">Triple Lock</span>
+          <span class="mode-desc">Find the symbol shared by three grid cards to claim them.</span>
+        </button>
+        <button class="mode-btn" type="button">
+          <span class="mode-emoji">🎴</span>
+          <span class="mode-name">Pass the Curse</span>
+          <span class="mode-desc">Match the centre to opponent's card to dump the curse on them.</span>
+        </button>
+      </div>
+
+      <button class="daily-btn" type="button">
+        <span class="emoji">🎯</span>
+        <span class="text-col">
+          <span class="t1">Daily Challenge</span>
+          <span class="t2">Same deck for everyone</span>
+        </span>
+      </button>
+      <button class="online-btn" type="button">
+        <span class="emoji">🌐</span>
+        <span class="text-col">
+          <span class="t1">Play Online</span>
+          <span class="t2">Host a room or join with a code</span>
+        </span>
+      </button>
+    </div>
+  </div>
+  <div class="frame-label">Screenshot 1 of 4 — Main menu</div>
+
+  <!-- ====================================================
+       FRAME 2 — Active Avalanche mid-round
+       ==================================================== -->
+  <div class="frame frame-shadow game-frame" id="frame-2">
+    <!-- Player 2 (top, rotated) -->
+    <div class="player-area player2-area">
+      <div class="card player-card is-p2" data-card="p2"></div>
+      <div class="mode-banner">Avalanche · Cards</div>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="center-area">
+      <div class="center-info"><span>Stack</span><span class="center-info-num">47</span></div>
+      <div class="card center-card" data-card="center"></div>
+    </div>
+
+    <div class="divider"></div>
+
+    <!-- Player 1 (bottom) -->
+    <div class="player-area">
+      <div class="card player-card is-p1" data-card="p1"></div>
+      <div class="mode-banner">Avalanche · Cards</div>
+    </div>
+
+    <!-- Persistent score badges -->
+    <div class="score-block score-fixed score-p1">
+      <span class="score-label">Alice</span>
+      <span class="score-value">5</span>
+    </div>
+    <div class="score-block score-fixed score-p2">
+      <span class="score-label">Bob</span>
+      <span class="score-value">3</span>
+    </div>
+  </div>
+  <div class="frame-label">Screenshot 2 of 4 — Avalanche mid-round</div>
+
+  <!-- ====================================================
+       FRAME 3 — Triple Lock grid
+       ==================================================== -->
+  <div class="frame frame-shadow grid-frame" id="frame-3">
+    <div class="grid-bar top">
+      <span class="grid-bar-name">Bob</span>
+      <span class="grid-bar-score">2</span>
+    </div>
+    <div class="grid-area">
+      <div class="grid-cards" id="grid-cards-3"></div>
+    </div>
+    <div class="grid-bar bottom">
+      <span class="grid-bar-name">Alice</span>
+      <span class="grid-bar-score">3</span>
+    </div>
+  </div>
+  <div class="frame-label">Screenshot 3 of 4 — Triple Lock grid</div>
+
+  <!-- ====================================================
+       FRAME 4 — Winner overlay
+       ==================================================== -->
+  <div class="frame frame-shadow game-frame" id="frame-4">
+    <!-- Faded game underneath -->
+    <div class="player-area player2-area">
+      <div class="card player-card is-p2" data-card="p2b"></div>
+      <div class="mode-banner">Avalanche · Cards</div>
+    </div>
+    <div class="divider"></div>
+    <div class="center-area">
+      <div class="center-info"><span>Stack</span><span class="center-info-num">0</span></div>
+      <div class="card center-card" data-card="centerB"></div>
+    </div>
+    <div class="divider"></div>
+    <div class="player-area">
+      <div class="card player-card is-p1" data-card="p1b"></div>
+      <div class="mode-banner">Avalanche · Cards</div>
+    </div>
+    <div class="score-block score-fixed score-p1"><span class="score-label">Alice</span><span class="score-value">8</span></div>
+    <div class="score-block score-fixed score-p2"><span class="score-label">Bob</span><span class="score-value">5</span></div>
+
+    <!-- Overlay -->
+    <div class="winner-overlay">
+      <div class="winner-box">
+        <div class="winner-trophy">🏆</div>
+        <div class="winner-title">Alice wins!</div>
+        <div class="winner-scores">
+          <strong>Alice:</strong> 8<br>
+          <strong>Bob:</strong> 5
+        </div>
+        <button class="winner-btn primary"   type="button">Play Again</button>
+        <button class="winner-btn secondary" type="button">Menu</button>
+      </div>
+    </div>
+  </div>
+  <div class="frame-label">Screenshot 4 of 4 — Winner overlay</div>
+
+</div>
+
+<script>
+  // ===========================================================
+  // Same Vogel-sunflower placement as the live game, so the
+  // mockup cards look authentic. Seeded RNG keeps the layout
+  // deterministic across reloads.
+  // ===========================================================
+  function makeRng(seed) {
+    let a = seed >>> 0;
+    return function () {
+      a += 0x6D2B79F5;
+      let t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+
+  function placeSymbols(cardEl, emojis, diameter, seed, sizeRange) {
+    const R = diameter / 2;
+    const margin = 4;
+    const n = emojis.length;
+    const GA = Math.PI * (3 - Math.sqrt(5));
+    const Router  = R - margin;
+    const slot    = Router * Math.sqrt(Math.PI / n);
+    const safeMax = slot * 0.84;
+    const minIn   = (sizeRange && sizeRange[0]) || 18;
+    const maxIn   = (sizeRange && sizeRange[1]) || 30;
+    const sizeMax = Math.min(maxIn, Math.floor(safeMax));
+    const sizeMin = Math.min(minIn, sizeMax);
+    const jitter  = slot * 0.08;
+    const rng     = makeRng(seed);
+
+    for (let i = 0; i < n; i++) {
+      const size = sizeMin + Math.floor(rng() * (sizeMax - sizeMin + 1));
+      const half = size / 2;
+      const theta  = i * GA;
+      const radial = Math.sqrt((i + 0.5) / n) * (Router - half);
+      const jx = (rng() * 2 - 1) * jitter;
+      const jy = (rng() * 2 - 1) * jitter;
+      const cx = R + radial * Math.cos(theta) + jx;
+      const cy = R + radial * Math.sin(theta) + jy;
+      const rot = Math.floor(rng() * 61) - 30;
+
+      const el = document.createElement('span');
+      el.className = 'symbol';
+      el.textContent = emojis[i];
+      el.style.fontSize  = size + 'px';
+      el.style.left      = (cx - half) + 'px';
+      el.style.top       = (cy - half) + 'px';
+      el.style.transform = 'rotate(' + rot + 'deg)';
+      cardEl.appendChild(el);
+    }
+  }
+
+  // Curated 8-emoji decks for each card (the matching symbol is
+  // intentionally shared between each player card and the centre).
+  const decks = {
+    // Frame 2 — Avalanche mid-round
+    p1:      ['🦝','🐯','🦊','🌻','🌸','🎯','🚀','⭐'],
+    p2:      ['🐻','🦋','🍕','🎸','🎻','🍔','🏀','🌻'],   // shares 🌻 with p1
+    center:  ['🐬','🍇','🎺','🥊','🐠','🌺','🎯','🎻'],   // shares 🎯 with p1, 🎻 with p2
+
+    // Frame 4 — Winner overlay (different deal)
+    p1b:     ['🍓','🐮','🎨','🐝','🌴','🌺','🎻','⚾'],
+    p2b:     ['🦞','🐧','🪷','🎽','🪀','🥎','🐊','🌺'],
+    centerB: ['🪀','🦒','🌳','🍒','🎸','🥋','🐝','⚽'],   // shares 🐝 with p1b, 🪀 with p2b
+  };
+
+  document.querySelectorAll('.card[data-card]').forEach((el, i) => {
+    const key  = el.dataset.card;
+    const list = decks[key] || decks.p1;
+    const dia  = el.classList.contains('center-card') ? 124 : 158;
+    placeSymbols(el, list, dia, 1337 + i * 17);
+  });
+
+  // ---- Frame 3: build a 4×3 grid of mocked Triple Lock cards ----
+  const gridDecks = [
+    ['🐶','🌸','🎯','🍕','⚽','🦋','🚀','🎻'],
+    ['🐻','🍔','🌺','🎨','🐝','🏀','🦊','⭐'],
+    ['🐰','🍇','🥊','🎺','🐠','🌴','🎸','🐮'],
+    ['🦝','🐈','🍒','🌻','🐬','🪷','🐯','🎷'],
+    ['🐧','🌵','🎻','🎯','🥎','🎽','🍔','🦉'],
+    ['🍓','🐝','🌺','🚴','🥋','🐢','🪀','🎻'],
+    ['🐒','🌲','🎨','🍕','🐊','⚾','🌸','🪁'],
+    ['🐔','🍩','🎻','🥁','🐳','🌹','🪂','🦅'],
+    ['🐞','🍞','🚀','🎵','🐠','🌻','🪀','🥍'],
+    ['🦓','🍆','🎻','🥏','🐠','🎯','🐝','🌴'],
+    ['🐩','🍪','🎬','🪂','🐰','🌹','🪀','🥌'],
+    ['🐺','🍉','🎭','🎯','🐢','🎻','🪁','🦓'],
+  ];
+  const gridHost = document.getElementById('grid-cards-3');
+  gridDecks.forEach((deck, i) => {
+    const el = document.createElement('div');
+    el.className = 'card grid-card';
+    gridHost.appendChild(el);
+    placeSymbols(el, deck, 82, 2025 + i * 31, [13, 20]);
+  });
+
+  // Print button
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+</script>
+
+</body>
+</html>

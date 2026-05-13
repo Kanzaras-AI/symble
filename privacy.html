@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Symble — Privacy Policy</title>
+<style>
+  :root {
+    --bg: #f8f8f8;
+    --card-bg: #ffffff;
+    --card-border: #ddd;
+    --card-shadow: 0 2px 10px rgba(0,0,0,0.05);
+    --divider: #e0e0e0;
+    --text: #222;
+    --muted: #666;
+    --label-color: #888;
+    --accent: #222;
+    --p1-color: #E53935;
+    --p2-color: #1E88E5;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  body {
+    padding: 28px 18px 64px;
+  }
+
+  .page {
+    max-width: 680px;
+    margin: 0 auto;
+    background: var(--card-bg);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 32px 28px;
+    box-shadow: var(--card-shadow);
+  }
+
+  .header {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 4px;
+  }
+
+  .logo {
+    font-size: 36px;
+    font-weight: 900;
+    letter-spacing: -0.025em;
+    line-height: 1;
+    color: var(--text);
+    user-select: none;
+  }
+  .logo .logo-s {
+    background: linear-gradient(135deg,
+      #ff6b6b 0%, #ff6b6b 50%,
+      #4dabf7 50%, #4dabf7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+    color: transparent;
+    display: inline-block;
+    padding-right: 1px;
+  }
+
+  .subtitle {
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    color: var(--label-color);
+    font-weight: 700;
+  }
+
+  h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.01em;
+    margin: 14px 0 6px;
+  }
+
+  .updated {
+    font-size: 12px;
+    color: var(--label-color);
+    margin-bottom: 22px;
+  }
+
+  hr {
+    border: 0;
+    height: 1px;
+    background: var(--divider);
+    margin: 24px 0;
+  }
+
+  h2 {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin: 22px 0 8px;
+  }
+
+  p, li {
+    font-size: 15px;
+    color: var(--text);
+  }
+
+  p { margin-bottom: 10px; }
+
+  ul {
+    padding-left: 22px;
+    margin-bottom: 12px;
+  }
+  li { margin-bottom: 6px; }
+
+  code {
+    font-family: 'SF Mono', Menlo, Consolas, 'Courier New', monospace;
+    background: #f1f1f1;
+    border-radius: 4px;
+    padding: 1px 6px;
+    font-size: 13px;
+    color: #333;
+  }
+
+  a {
+    color: var(--p2-color);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+  a:hover { text-decoration-thickness: 2px; }
+
+  .todo {
+    display: inline-block;
+    background: #FFF3E0;
+    color: #E65100;
+    border: 1px solid #FFCC80;
+    border-radius: 6px;
+    padding: 1px 8px;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-left: 6px;
+    vertical-align: middle;
+  }
+
+  .callout {
+    background: #f6f9ff;
+    border-left: 3px solid var(--p2-color);
+    border-radius: 0 8px 8px 0;
+    padding: 12px 16px;
+    margin: 14px 0;
+    font-size: 14px;
+    color: #2a3a55;
+  }
+
+  .footer-link {
+    display: inline-block;
+    margin-top: 24px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
+</head>
+<body>
+
+<div class="page">
+  <div class="header">
+    <div class="logo"><span class="logo-s">S</span>ymble</div>
+    <div class="subtitle">Privacy Policy</div>
+  </div>
+
+  <h1>Privacy Policy</h1>
+  <div class="updated">Last updated: <strong>11 May 2026</strong></div>
+
+  <p>
+    Symble is a single-page web game that runs entirely in your browser. This
+    page explains exactly what data the app stores, where it stores it, and
+    how third-party services are used when you opt in to online play.
+  </p>
+
+  <div class="callout">
+    <strong>The short version:</strong> Symble has no server. No data ever
+    leaves your device unless you choose to start an online match, in which
+    case in-game actions are sent through Liveblocks to the opponent you
+    invited. No personal data is collected, sold, or shared.
+  </div>
+
+  <hr>
+
+  <h2>1. What data we collect</h2>
+  <p>
+    Symble stores a small amount of data in your browser's
+    <code>localStorage</code> so the game remembers your preferences and
+    progress between sessions. Nothing in this list is sent to a server.
+  </p>
+  <ul>
+    <li><strong>Game stats</strong> — total games played, wins per player name you've entered locally, longest win streak, favourite mode.</li>
+    <li><strong>Settings</strong> — selected theme, number of rounds, symbols per card, and the names you type into the pre-game form.</li>
+    <li><strong>Mute preference</strong> — whether you toggled sound off.</li>
+    <li><strong>Daily challenge completion</strong> — the date and score of any completed daily challenge so the mode locks for the rest of that day.</li>
+    <li><strong>Tournament state</strong> — the bracket you set up, so an accidental tap on Back doesn't wipe an in-progress tournament.</li>
+    <li><strong>Match replays</strong> — up to your 10 most recent games, stored as a list of taps with timestamps. Only the action <em>type</em>, player index, symbol index, and time offset are stored — never the player names you entered.</li>
+  </ul>
+  <p>
+    We do not collect: real names, email addresses, IP addresses, device
+    identifiers, location, contacts, microphone, camera, photos, or any other
+    personal data. We have no analytics, no tracking pixels, and no cookies.
+  </p>
+
+  <h2>2. How we use it</h2>
+  <p>
+    All of the data above lives on your device only. It is used to render the
+    stats screen, restore your preferences, lock the daily challenge, and let
+    you re-watch your own replays. It is never transmitted off your device by
+    Symble itself. You can wipe all of it any time by clearing your browser's
+    site data for this app, or by using the "Reset Stats" button on the stats
+    screen.
+  </p>
+
+  <h2>3. Third-party services</h2>
+
+  <p><strong>Liveblocks (online play only)</strong></p>
+  <p>
+    If you tap "Play Online", Symble loads the Liveblocks JavaScript client
+    from a public CDN and connects to a Liveblocks room using a public room
+    code. While you are in a room, the game broadcasts your in-game actions
+    (taps, throws, grid claims) so that the opponent you invited sees the
+    same game state. Action objects contain only: action type, player index,
+    symbol index, and a timestamp offset — no real names, no chat, no
+    free-form text, and no other personal data. Liveblocks may log
+    connection metadata (such as an IP address) for the purpose of operating
+    the multiplayer service.
+  </p>
+  <p>
+    Liveblocks is a separate company with its own privacy practices. Please
+    review their policy here:
+    <a href="https://liveblocks.io/privacy" target="_blank" rel="noopener noreferrer">https://liveblocks.io/privacy</a>.
+    If you never tap "Play Online", no connection to Liveblocks is made.
+  </p>
+
+  <p><strong>Advertising (AdMob)<span class="todo">TODO</span></strong></p>
+  <p>
+    Symble's source includes a placeholder integration for AdMob. <strong>No
+    ads are actually served by the current build</strong> — the integration
+    is stubbed out and the "Watch Ad" button only logs to the console. When
+    a real ad provider is wired up in a future release, this section will be
+    updated to describe what ad-network data is processed and how you can
+    opt out, in line with the provider's standard privacy disclosures.
+  </p>
+
+  <h2>4. Children's privacy</h2>
+  <p>
+    Symble is suitable for all ages. The game contains no violent imagery,
+    chat, user-generated content, or personalised advertising. We do not
+    knowingly collect any personal information from anyone, including
+    children under 13 (or the equivalent minimum age in your jurisdiction).
+    Because no personal data is collected at all and nothing is sent to a
+    Symble server, the app is compliant with COPPA, GDPR-K, and similar
+    children's-privacy frameworks by design.
+  </p>
+
+  <h2>5. Your rights and choices</h2>
+  <ul>
+    <li><strong>Access and deletion</strong> — all stored data lives in your browser. Open the stats screen and tap "Reset Stats" to clear gameplay data, or clear this site's storage in your browser settings to wipe everything Symble has saved.</li>
+    <li><strong>Online play</strong> — entirely opt-in. If you never start an online room, no third-party services are contacted beyond the initial page load.</li>
+    <li><strong>Sound</strong> — toggled by the speaker icon; your choice is remembered locally.</li>
+  </ul>
+
+  <h2>6. Changes to this policy</h2>
+  <p>
+    If we change how the app handles data, we will update the "Last updated"
+    date at the top of this page and, where the change is material, mention
+    it in the app's release notes.
+  </p>
+
+  <h2>7. Contact</h2>
+  <p>
+    Questions about this policy or how the app handles data? Email
+    <a href="mailto:privacy@symble.io">privacy@symble.io</a>.
+  </p>
+
+  <a class="footer-link" href="index.html">← Back to Symble</a>
+</div>
+
+</body>
+</html>
